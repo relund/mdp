@@ -823,6 +823,26 @@ class HMDP
      */
     vector<flt> CalcSteadyStatePr();
 
+    /**
+     * @brief Calculate state reach probabilities under the stored policy.
+     *
+     * Supports finite, single-level models without external processes. Selected
+     * actions are validated before propagation. Successors must have lower ids
+     * than their source, so descending ids give a forward topological order.
+     * Uses local storage without modifying state weights or the policy.
+     *
+     * @param initialIds Unique state ids in founder stage zero.
+     * @param initialPr Nonnegative initial probabilities summing to one (1e-8 tolerance).
+     * @param requestedIds Unique state ids to return, in the requested order.
+     *        An empty vector requests an empty result after validation.
+     * @return Probabilities aligned with requestedIds. Propagation stops once
+     *         all requested probabilities are complete, before the last state's outgoing transitions.
+     * @throw runtime_error If the model, distribution, policy or ids are invalid.
+     */
+    vector<flt> CalcStatePr(vector<idx> initialIds, vector<flt> initialPr,
+                            vector<idx> requestedIds) const;
+
+
 
 
 //    /** Find the h(arc) corresponding to an action.

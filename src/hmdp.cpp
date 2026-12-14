@@ -3262,3 +3262,79 @@ vector<flt> HMDP::CalcSteadyStatePr() {
 	log << " finished." << endl;
     return v;
 }
+
+// Calculate state probabilities by sparse forward propagation under the stored policy.
+vector<flt> HMDP::CalcStatePr(vector<idx> initialIds, vector<flt> initialPr,
+                              vector<idx> requestedIds) const {
+    if (timeHorizon >= INFINT) throw runtime_error("State probabilities require a finite horizon.");
+    if (externalProc) throw runtime_error("State probabilities do not support external processes.");
+    if (levels != 1) throw runtime_error("State probabilities do not support hierarchical models.");
+    if (initialIds.empty() || initialIds.size() != initialPr.size()) {
+        throw runtime_error("Initial ids and probabilities must have equal, nonzero lengths.");
+    }
+    const auto firstStage = stages.find("0");
+    if (firstStage == stages.end()) throw runtime_error("Founder stage zero is missing.");
+    vector<flt> statePr(states.size(), 0.0);
+    vector<bool> seen(states.size(), false);
+    flt total = 0;
+    for (size_t i = 0; i < initialIds.size(); ++i) {
+        const idx id = initialIds[i];
+        if (id >= states.size()) throw runtime_error("Initial state id is out of range.");
+        if (seen[id]) throw runtime_error("Initial state ids must be unique.");
+        seen[id] = true;
+        if (id < firstStage->second.first ||
+            id - firstStage->second.first >= firstStage->second.second) {
+            throw runtime_error("Initial state ids must belong to founder stage zero.");
+        }
+        if (!std::isfinite(initialPr[i]) || initialPr[i] < 0) {
+            throw runtime_error("Initial probabilities must be finite and nonnegative.");
+        }
+        statePr[id] = initialPr[i];
+        total += initialPr[i];
+    }
+    if (!std::isfinite(total) || std::abs(total - 1.0) > 1e-8) {
+        throw runtime_error("Initial probabilities must sum to one (tolerance 1e-8).");
+    }
+    std::fill(seen.begin(), seen.end(), false);
+    for (idx id : requestedIds) {
+        if (id >= states.size()) throw runtime_error("Requested state id is out of range.");
+        if (seen[id]) throw runtime_error("Requested state ids must be unique.");
+        seen[id] = true;
+    }
+    for (size_t id = 0; id < states.size(); ++id) {
+        const HMDPState& state = states[id];
+        if (state.actions.empty()) continue;
+        if (state.pred < 0 || static_cast<size_t>(state.pred) >= state.actions.size()) {
+            throw runtime_error("Invalid or unset policy action at state " + ToString(id) + ".");
+        }
+        const HMDPAction& action = state.actions[state.pred];
+        flt sum = 0;
+        for (const HMDPTrans& transition : action.trans) {
+            if (transition.id >= states.size()) throw runtime_error("Transition target is out of range.");
+            if (transition.id >= id) throw runtime_error("Transition violates the forward topological ordering.");
+            if (!std::isfinite(transition.pr) || transition.pr < 0) {
+                throw runtime_error("Transition probabilities must be finite and nonnegative.");
+            }
+            sum += transition.pr;
+        }
+        if (!std::isfinite(sum) || std::abs(sum - 1.0) > 1e-5) {
+            throw runtime_error("Selected action probabilities must sum to one (tolerance 1e-5).");
+        }
+    }
+    vector<flt> result;
+    result.reserve(requestedIds.size());
+    if (requestedIds.empty()) return result;
+    const idx stopId = *std::min_element(requestedIds.begin(), requestedIds.end());
+    for (size_t pos = states.size(); pos > 0; --pos) {
+        const idx id = static_cast<idx>(pos - 1);
+        if (id == stopId) break;
+        const HMDPState& state = states[id];
+        if (state.actions.empty() || statePr[id] == 0.0) continue;
+        const HMDPAction& action = state.actions[state.pred];
+        for (const HMDPTrans& transition : action.trans) {
+            statePr[transition.id] += statePr[id] * transition.pr;
+        }
+    }
+    for (idx id : requestedIds) result.push_back(statePr[id]);
+    return result;
+}

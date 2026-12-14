@@ -135,6 +135,7 @@ RCPP_MODULE(HMDPModule){
    .method("calcPolicy", RunCalcPolicy)
    .method("calcRPO", RunCalcRPO)
    .method("steadyStatePr", &HMDP::CalcSteadyStatePr)
+   .method("get_state_pr", &HMDP::CalcStatePr)
    .method("getNextStageStr", GetNextStageStr)
    .method("getStateSizeStage", GetStateSizeStage)
    .method("getStateSize", GetStateSize)

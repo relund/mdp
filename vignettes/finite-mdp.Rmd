@@ -202,4 +202,24 @@ That is, the expected reward is 90.5 compared to 102.2 which was the reward of t
 
 
 
+## State probabilities under a policy
+
+Given an initial distribution, propagate probabilities under the stored policy.
+These are probabilities at decision stages. The calculation preserves the policy
+and its calculated rewards.
+
+```{r State probabilities,echo=TRUE}
+initial_id <- mdp$ptr$getStateIdsStages("0")[1]
+initial_pr <- data.frame(s_id = initial_id, pr = 1)
+get_state_pr(mdp, initial_pr)
+
+terminal_ids <- mdp$ptr$getStateIdsStages(as.character(mdp$time_horizon - 1))
+get_state_pr(mdp, initial_pr, s_id = terminal_ids)
+```
+
+Supplying `s_id` returns states in the requested order and stops propagation once
+all their probabilities are complete. Hierarchical and external processes are
+currently unsupported.
+
+
 ## References

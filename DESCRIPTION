@@ -1,7 +1,7 @@
 Type: Package
 Package: MDP2
 Title: Markov Decision Processes (MDPs)
-Version: 3.0.0.12
+Version: 3.0.13
 Authors@R: c(
     person("Lars", "Relund Nielsen", , "lars@relund.dk", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-4802-3071")))
@@ -44,5 +44,5 @@ VignetteBuilder:
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3

@@ -796,6 +796,75 @@ set_transition_weight <- function(mdp, weight, s_id, a_idx, transition_idx, weig
 }
 
 
+#' Calculate state probabilities under the current policy
+#'
+#' Propagate an initial distribution forward through a finite-horizon, single-level
+#' MDP using the current deterministic policy. Set the policy with [set_policy()]
+#' or an optimization routine first. Hierarchical and external processes are not
+#' supported. Policy actions must be valid at every nonterminal state, including
+#' unreachable states. The calculation does not modify the policy or state weights.
+#'
+#' @param mdp A model loaded using [load_mdp()].
+#' @param initial_pr A data frame with unique zero-based `s_id` values in founder
+#'   stage `"0"` and finite, nonnegative probabilities in `pr`. Probabilities must
+#'   sum to one within `1e-8`; they are not normalized. Omitted states start at zero.
+#' @param s_id Optional unique zero-based state ids to return, in the supplied
+#'   order. `NULL` returns all states in ascending id order. `integer(0)` returns
+#'   an empty tibble after validation.
+#'
+#' @details Probabilities are unconditional probabilities of reaching each state
+#'   from the initial distribution. For ordinary transitions to the next stage,
+#'   probabilities sum to one within each stage. For semi-MDPs these are decision
+#'   stage probabilities, not calendar-time occupancy probabilities. Transitions
+#'   that skip stages need not give a total of one at every intermediate stage.
+#'   Selected transition probabilities must sum to one within `1e-5`.
+#'
+#'   Propagation uses a forward topological order and stops when every requested
+#'   state's probability is complete. All selected actions are validated first.
+#'   Terminal and unreachable states are included, with zero for unreachable states.
+#' @return A tibble with columns `s_id`, `state_str`, `state_label`, and `pr`.
+#' @seealso [set_policy()], [get_policy()], [get_steady_state_pr()].
+#' @example inst/examples/state_pr-ex.R
+#' @export
+get_state_pr <- function(mdp, initial_pr, s_id = NULL) {
+  if (!inherits(mdp, "HMDP")) stop("`mdp` must be a loaded HMDP model.", call. = FALSE)
+  if (!is.finite(mdp$time_horizon)) stop("State probabilities require a finite horizon.", call. = FALSE)
+  if (mdp$ptr$externalProc) stop("State probabilities do not support external processes.", call. = FALSE)
+  if (mdp$levels != 1L) stop("State probabilities do not support hierarchical models.", call. = FALSE)
+  if (!is.data.frame(initial_pr) || !all(c("s_id", "pr") %in% names(initial_pr)) || nrow(initial_pr) == 0L) {
+    stop("`initial_pr` must be a nonempty data frame with `s_id` and `pr` columns.", call. = FALSE)
+  }
+  check_ids <- function(ids, name) {
+    if (!is.numeric(ids) || !is.null(dim(ids)) || anyNA(ids) ||
+        any(!is.finite(ids) | ids < 0 | ids >= mdp$states |
+            ids > .Machine$integer.max | ids != floor(ids)) || anyDuplicated(ids)) {
+      stop(paste0("`", name, "` must contain unique, whole state ids within the model's range."), call. = FALSE)
+    }
+  }
+  check_ids(initial_pr$s_id, "initial_pr$s_id")
+  if (!all(initial_pr$s_id %in% mdp$ptr$getStateIdsStages("0"))) {
+    stop("Initial state ids must belong to founder stage zero.", call. = FALSE)
+  }
+  pr <- initial_pr$pr
+  if (!is.numeric(pr) || !is.null(dim(pr)) || anyNA(pr) || any(!is.finite(pr) | pr < 0)) {
+    stop("Initial probabilities must be finite and nonnegative.", call. = FALSE)
+  }
+  if (!is.finite(sum(pr)) || abs(sum(pr) - 1) > 1e-8) {
+    stop("Initial probabilities must sum to one (tolerance 1e-8).", call. = FALSE)
+  }
+  if (is.null(s_id)) s_id <- seq_len(mdp$states) - 1L
+  check_ids(s_id, "s_id")
+  s_id <- as.integer(s_id)
+  state_pr <- mdp$ptr$get_state_pr(as.integer(initial_pr$s_id), as.numeric(pr), s_id)
+  dplyr::as_tibble(data.frame(
+    s_id = s_id,
+    state_str = mdp$ptr$getStateStr(s_id),
+    state_label = mdp$ptr$getStateLabel(s_id),
+    pr = state_pr
+  ))
+}
+
+
 #' Calculate the steady state transition probabilities for the founder process (level 0).
 #'
 #' Assume that we consider an ergodic/irreducible time-homogeneous Markov chain specified using a policy in the MDP.
