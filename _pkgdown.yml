@@ -15,6 +15,10 @@ reference:
 - contents:
   - load_mdp
   - save_mdp
+- title: Modify model weights
+  contents:
+  - set_action_weight
+  - set_transition_weight
 - title: Get info about the MDP
 - contents:
   - get_info
@@ -32,6 +36,7 @@ reference:
   - set_policy
   - get_policy
   - run_calc_weights
+  - get_state_pr
   - get_steady_state_pr
   - get_rpo
 - title: Convert to different file formats
