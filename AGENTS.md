@@ -21,8 +21,10 @@ via `Rcpp`.
   formatting.
 - Keep functions vectorised where practical.
 - Avoid introducing unnecessary dependencies.
-- Change package version when make package changes using the 4th digit
-  e.g. 2.1.3.1. to 2.1.3.2.
+- Use three-component package versions: `major.minor.patch`, for example
+  `3.0.0`. Increment the patch component for small package changes, for
+  example `3.0.0` to `3.0.1`. Do not add a fourth component. Change the
+  major or minor component only when explicitly requested.
 
 ## R API naming
 

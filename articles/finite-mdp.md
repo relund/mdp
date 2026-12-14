@@ -82,10 +82,10 @@ prefix <- paste0(system.file("models", package = "MDP2"), "/machine1_")
 mdp <- load_mdp(prefix)
 ```
 
-    #> Read binary files (0.000235417 sec.)
-    #> Build the HMDP (3.7876e-05 sec.)
+    #> Read binary files (0.000155315 sec.)
+    #> Build the HMDP (4.7347e-05 sec.)
 
-    #> Checking MDP and found no errors (3.875e-06 sec.)
+    #> Checking MDP and found no errors (1.358e-06 sec.)
 
 ``` r
 
@@ -143,7 +143,7 @@ run_value_ite(mdp, "Net reward", term_values = scrapValues)
 
     #> Run value iteration with epsilon = 0 at most 1 time(s)
     #> using weight 'Net reward' under expected-weight Bellman operator.
-    #>  Finished. Cpu time 9.194e-06 sec.
+    #>  Finished. Cpu time 9.594e-06 sec.
 
 The optimal policy is:
 
@@ -229,6 +229,55 @@ tail(get_policy(mdp))
 
 That is, the expected reward is 90.5 compared to 102.2 which was the
 reward of the optimal policy.
+
+## State probabilities under a policy
+
+Given an initial distribution, propagate probabilities under the stored
+policy. These are probabilities at decision stages. The calculation
+preserves the policy and its calculated rewards.
+
+``` r
+
+initial_id <- mdp$ptr$getStateIdsStages("0")[1]
+initial_pr <- data.frame(s_id = initial_id, pr = 1)
+get_state_pr(mdp, initial_pr)
+```
+
+    #> # A tibble: 14 × 4
+    #>     s_id state_str state_label    pr
+    #>    <int> <chr>     <chr>       <dbl>
+    #>  1     0 4,0       good          1  
+    #>  2     1 4,1       average       0  
+    #>  3     2 4,2       not working   0  
+    #>  4     3 4,3       replaced      0  
+    #>  5     4 3,0       good          1  
+    #>  6     5 3,1       average       0  
+    #>  7     6 3,2       not working   0  
+    #>  8     7 3,3       replaced      0  
+    #>  9     8 2,0       good          1  
+    #> 10     9 2,1       average       0  
+    #> 11    10 2,2       not working   0  
+    #> 12    11 1,0       good          0.7
+    #> 13    12 1,1       average       0.3
+    #> 14    13 0,0       Dummy         1
+
+``` r
+
+terminal_ids <- mdp$ptr$getStateIdsStages(as.character(mdp$time_horizon - 1))
+get_state_pr(mdp, initial_pr, s_id = terminal_ids)
+```
+
+    #> # A tibble: 4 × 4
+    #>    s_id state_str state_label    pr
+    #>   <int> <chr>     <chr>       <dbl>
+    #> 1     0 4,0       good            1
+    #> 2     1 4,1       average         0
+    #> 3     2 4,2       not working     0
+    #> 4     3 4,3       replaced        0
+
+Supplying `s_id` returns states in the requested order and stops
+propagation once all their probabilities are complete. Hierarchical and
+external processes are currently unsupported.
 
 ## References
 

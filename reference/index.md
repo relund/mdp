@@ -42,6 +42,13 @@
 - [`save_mdp()`](http://relund.github.io/mdp/reference/save_mdp.md) :
   Save the MDP to binary files
 
+## Modify model weights
+
+- [`set_action_weight()`](http://relund.github.io/mdp/reference/set_action_weight.md)
+  : Set an action weight in a loaded MDP
+- [`set_transition_weight()`](http://relund.github.io/mdp/reference/set_transition_weight.md)
+  : Set a transition weight in a loaded MDP
+
 ## Get info about the MDP
 
 - [`get_info()`](http://relund.github.io/mdp/reference/get_info.md) :
@@ -77,6 +84,8 @@
 - [`run_calc_weights()`](http://relund.github.io/mdp/reference/run_calc_weights.md)
   : Calculate weights based on current policy. Normally run after an
   optimal policy has been found.
+- [`get_state_pr()`](http://relund.github.io/mdp/reference/get_state_pr.md)
+  : Calculate state probabilities under the current policy
 - [`get_steady_state_pr()`](http://relund.github.io/mdp/reference/get_steady_state_pr.md)
   : Calculate the steady state transition probabilities for the founder
   process (level 0).

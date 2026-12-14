@@ -29,6 +29,7 @@
 <url><loc>http://relund.github.io/mdp/reference/get_info.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/get_policy.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/get_rpo.html</loc></url>
+<url><loc>http://relund.github.io/mdp/reference/get_state_pr.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/get_steady_state_pr.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/get_w_idx.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/hmp_mdp_writer.html</loc></url>
@@ -43,7 +44,9 @@
 <url><loc>http://relund.github.io/mdp/reference/run_policy_ite_discount.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/run_value_ite.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/save_mdp.html</loc></url>
+<url><loc>http://relund.github.io/mdp/reference/set_action_weight.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/set_policy.html</loc></url>
+<url><loc>http://relund.github.io/mdp/reference/set_transition_weight.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/state_idx_df.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/state_idx_mat.html</loc></url>
 <url><loc>http://relund.github.io/mdp/reference/trans_prob_mat.html</loc></url>

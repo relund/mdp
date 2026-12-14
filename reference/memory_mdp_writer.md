@@ -176,8 +176,8 @@ w$close_writer()
 #> 
 #>   Closing memory MDP writer.
 #> 
-#> Build the HMDP from memory (9.9798e-05 sec.)
-#> Checking MDP and found no errors (1.833e-06 sec.)
+#> Build the HMDP from memory (0.000109234 sec.)
+#> Checking MDP and found no errors (1.868e-06 sec.)
 #> $bin_names
 #> [1] "<memory>"
 #> 
@@ -206,7 +206,7 @@ w$close_writer()
 #> character(0)
 #> 
 #> $ptr
-#> C++ object <0x557d77c12020> of class 'HMDP' <0x557d77f7bab0>
+#> C++ object <0x604fa4a89cf0> of class 'HMDP' <0x604fa3760fa0>
 #> 
 #> attr(,"class")
 #> [1] "HMDP" "list"

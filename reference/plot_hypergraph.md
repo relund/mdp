@@ -18,6 +18,8 @@ plot_hypergraph(
   show_grid = FALSE,
   radx = 0.03,
   rady = 0.05,
+  state_lwd = 0.5,
+  state_lty = 1,
   cex = 1,
   mar_x = 0.035,
   mar_y = 0.15,
@@ -31,8 +33,10 @@ plot_hypergraph(
   action_w_label = "none",
   action_color = c("", "label", "policy"),
   actions_visible = c("all", "policy"),
+  arrow = c("backward", "forward", "none"),
   connected_to = NULL,
   recalc_grid = FALSE,
+  draw_time_index = c("none", "top", "bottom"),
   mdp = NULL,
   ...
 )
@@ -69,6 +73,17 @@ plot_hypergraph(
 - rady:
 
   Vertical radius of the box.
+
+- state_lwd:
+
+  Line width of the state/node border, or `"custom"` to read per-node
+  values from `hgf$nodes$state_lwd`.
+
+- state_lty:
+
+  Line type of the state/node border, using base R line type
+  conventions, or `"custom"` to read per-node values from
+  `hgf$nodes$state_lty`.
 
 - cex:
 
@@ -140,6 +155,12 @@ plot_hypergraph(
   Action visibility mode. `"all"` (default) shows all actions.
   `"policy"` only shows actions in the current policy.
 
+- arrow:
+
+  Arrow direction in time. `"backward"` (default) keeps the current
+  arrow direction, `"forward"` reverses arrowheads, and `"none"` draws
+  hyperarc lines without arrowheads.
+
 - connected_to:
 
   Optional vector of state ids. If supplied, plot only states reachable
@@ -153,6 +174,13 @@ plot_hypergraph(
   within each column are placed consecutively from the top and the
   number of grid rows is reduced to the maximum number of visible nodes
   in any column.
+
+- draw_time_index:
+
+  Where to draw time/stage labels. `"none"` (default) draws no labels,
+  `"top"` draws labels above each column, and `"bottom"` draws labels
+  below each column. Finite-horizon MDPs are labelled `t=0`, `1`, `2`,
+  ...; infinite-horizon MDPs are labelled `t`, `t+1`, ...
 
 - mdp:
 
@@ -180,9 +208,9 @@ wd <- setwd(system.file("models", package = "MDP2"))
 
 #### A finite-horizon replacement problem ####
 mdp<-load_mdp("machine1_")
-#> Read binary files (0.00016249 sec.)
-#> Build the HMDP (4.9412e-05 sec.)
-#> Checking MDP and found no errors (1.562e-06 sec.)
+#> Read binary files (0.000128145 sec.)
+#> Build the HMDP (4.1022e-05 sec.)
+#> Checking MDP and found no errors (1.845e-06 sec.)
 plot(mdp)
 
 plot(mdp, action_color = "label")  # colors based on labels
@@ -203,7 +231,7 @@ scrapValues <- c(30, 10, 5, 0)  # scrap values (the values of the 4 states at st
 run_value_ite(mdp, "Net reward" , term_values = scrapValues)
 #> Run value iteration with epsilon = 0 at most 1 time(s)
 #> using weight 'Net reward' under expected-weight Bellman operator.
-#>  Finished. Cpu time 9.754e-06 sec.
+#>  Finished. Cpu time 8.216e-06 sec.
 plot(mdp, action_color = "policy")  # highlight optimal policy
 
 plot(mdp, actions_visible = "policy", state_label = "weight")  # show only optimal policy
@@ -212,9 +240,9 @@ plot(mdp, actions_visible = "policy", state_label = "weight")  # show only optim
 
 #### An infinite-horizon maintenance problem ####
 mdp<-load_mdp("hct611-1_")
-#> Read binary files (0.000134228 sec.)
-#> Build the HMDP (3.2398e-05 sec.)
-#> Checking MDP and found no errors (1.732e-06 sec.)
+#> Read binary files (0.000107493 sec.)
+#> Build the HMDP (2.9893e-05 sec.)
+#> Checking MDP and found no errors (1.945e-06 sec.)
 plot(mdp)  # plot the first two stages
 
 plot(mdp, action_color = "label")  # colors based on labels
@@ -224,7 +252,7 @@ plot(mdp, action_color = "label", state_label = "s_id|label")  # state labels ar
 run_policy_ite_ave(mdp,"Net reward","Duration")
 #> Run policy iteration under average expected-weight Bellman operator using 
 #> weight 'Net reward' over 'Duration'. Iterations (g): 
-#> 1 (-0.512821) 2 (-0.446154) 3 (-0.43379) 4 (-0.43379) finished. Cpu time: 1.732e-06 sec.
+#> 1 (-0.512821) 2 (-0.446154) 3 (-0.43379) 4 (-0.43379) finished. Cpu time: 1.945e-06 sec.
 #> [1] -0.43379
 plot(mdp, action_color = "policy")  # highlight optimal policy
 
@@ -235,9 +263,9 @@ plot(mdp, actions_visible = "policy")  # show only optimal policy
 #### An infinite-horizon hierarchical replacement problem ####
 library(magrittr)
 mdp<-load_mdp("cow_")
-#> Read binary files (0.000316397 sec.)
-#> Build the HMDP (0.000217131 sec.)
-#> Checking MDP and found no errors (3.646e-06 sec.)
+#> Read binary files (0.000267372 sec.)
+#> Build the HMDP (0.000207585 sec.)
+#> Checking MDP and found no errors (5.637e-06 sec.)
 hgf <- get_hypergraph(mdp)
 # modify labels
 dat <- hgf$nodes %>% 

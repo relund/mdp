@@ -154,9 +154,9 @@ w$close_writer()
 
 ## Load the model into memory
 mdp<-load_mdp(prefix)
-#> Read binary files (0.000156832 sec.)
-#> Build the HMDP (4.2402e-05 sec.)
-#> Checking MDP and found no errors (1.562e-06 sec.)
+#> Read binary files (0.000125802 sec.)
+#> Build the HMDP (3.9517e-05 sec.)
+#> Checking MDP and found no errors (1.432e-06 sec.)
 mdp
 #> $bin_names
 #>  [1] "machine1_stateIdx.bin"          "machine1_stateIdxLbl.bin"      
@@ -190,7 +190,7 @@ mdp
 #> character(0)
 #> 
 #> $ptr
-#> C++ object <0x557d7e8ee000> of class 'HMDP' <0x557d77f7bab0>
+#> C++ object <0x604fa666d8c0> of class 'HMDP' <0x604fa3760fa0>
 #> 
 #> attr(,"class")
 #> [1] "HMDP" "list"
@@ -272,7 +272,7 @@ scrapValues<-c(30,10,5,0)   # scrap values (the values of the 4 states at stage 
 run_value_ite(mdp, w, term_values=scrapValues)
 #> Run value iteration with epsilon = 0 at most 1 time(s)
 #> using weight 'Net reward' under expected-weight Bellman operator.
-#>  Finished. Cpu time 9.804e-06 sec.
+#>  Finished. Cpu time 8.238e-06 sec.
 get_policy(mdp)     # optimal policy
 #> # A tibble: 14 × 6
 #>     s_id state_str state_label a_idx action_label weight
@@ -401,9 +401,9 @@ w$close_writer()
 
 ## Have a look at the state-expanded hypergraph
 mdp<-load_mdp(prefix)
-#> Read binary files (0.000181728 sec.)
-#> Build the HMDP (4.4847e-05 sec.)
-#> Checking MDP and found no errors (2.063e-06 sec.)
+#> Read binary files (0.000142648 sec.)
+#> Build the HMDP (4.1366e-05 sec.)
+#> Checking MDP and found no errors (2.875e-06 sec.)
 mdp
 #> $bin_names
 #>  [1] "machine2_stateIdx.bin"          "machine2_stateIdxLbl.bin"      
@@ -437,7 +437,7 @@ mdp
 #> character(0)
 #> 
 #> $ptr
-#> C++ object <0x557d786ce930> of class 'HMDP' <0x557d77f7bab0>
+#> C++ object <0x604fa73a5c80> of class 'HMDP' <0x604fa3760fa0>
 #> 
 #> attr(,"class")
 #> [1] "HMDP" "list"
@@ -521,7 +521,7 @@ w<-"Net reward"             # label of the weight we want to optimize
 run_value_ite(mdp, w, term_values = 0)
 #> Run value iteration with epsilon = 0 at most 1 time(s)
 #> using weight 'Net reward' under expected-weight Bellman operator.
-#>  Finished. Cpu time 9.845e-06 sec.
+#>  Finished. Cpu time 7.72e-06 sec.
 get_policy(mdp)     # optimal policy
 #> # A tibble: 13 × 6
 #>     s_id state_str state_label a_idx action_label weight
@@ -546,7 +546,7 @@ policy <- get_info(mdp, with_list = FALSE, df_level = "action")$df %>%
    dplyr::filter(label_action == "mt") %>% 
    dplyr::select(s_id, a_idx)
 set_policy(mdp, policy)
-run_calc_weights(mdp, w, term_values=scrapValues)
+run_calc_weights(mdp, w, term_values=0)
 get_policy(mdp)  
 #> # A tibble: 13 × 6
 #>     s_id state_str state_label a_idx action_label weight

@@ -2,6 +2,8 @@
 
 ## MDP2 v3.0.0
 
+CRAN release: 2026-06-22
+
 - New R API using snake_case naming convention
 - Code styled using styler
 
